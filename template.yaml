@@ -1,0 +1,229 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: BatchPilot self-serve workspaces and recovery
+
+Parameters:
+  FrontendOrigin:
+    Type: String
+    Description: HTTPS Amplify origin without a trailing slash
+    AllowedPattern: 'https://[A-Za-z0-9.-]+'
+  CognitoDomainPrefix:
+    Type: String
+    AllowedPattern: '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
+    Description: Unique domain prefix for Cognito managed login
+  SesSender:
+    Type: String
+    Default: ''
+    Description: From address covered by a verified SES identity in this region
+    AllowedPattern: '(?:[^\s@]+@[^\s@]+\.[^\s@]+)?'
+  SesIdentityArn:
+    Type: String
+    Default: ''
+    Description: Verified SES email address or domain ARN in this region
+  SeedDemo:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Set false to start with an empty shift instead of sample orders
+  BedrockRegion:
+    Type: String
+    Default: ''
+    Description: Optional Bedrock inference region. Defaults to the deployment region.
+  BedrockModelId:
+    Type: String
+    MinLength: 1
+    Description: Tool-capable Bedrock model ID or inference profile ID
+  BedrockResourceArns:
+    Type: CommaDelimitedList
+    Description: Model ARN or applicable profile and destination model ARNs
+
+Conditions:
+  UseSes: !Not [!Equals [!Ref SesIdentityArn, '']]
+
+Resources:
+  Kitchen:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+
+  Owners:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+      UsernameAttributes: [email]
+      UsernameConfiguration:
+        CaseSensitive: false
+      AutoVerifiedAttributes: [email]
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireLowercase: false
+          RequireUppercase: false
+          RequireNumbers: false
+          RequireSymbols: false
+      EmailConfiguration: !If
+        - UseSes
+        - EmailSendingAccount: DEVELOPER
+          SourceArn: !Ref SesIdentityArn
+          From: !Ref SesSender
+        - !Ref AWS::NoValue
+
+  LoginDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Ref CognitoDomainPrefix
+      UserPoolId: !Ref Owners
+
+  WebClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Owners
+      GenerateSecret: false
+      SupportedIdentityProviders: [COGNITO]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email]
+      CallbackURLs:
+        - !Sub '${FrontendOrigin}/'
+        - http://localhost:3000/
+      LogoutURLs:
+        - !Sub '${FrontendOrigin}/'
+        - http://localhost:3000/
+      PreventUserExistenceErrors: ENABLED
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref FrontendOrigin, 'http://localhost:3000']
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [Authorization, Cache-Control, Content-Type, Pragma, X-BatchPilot-Workspace]
+      Auth:
+        DefaultAuthorizer: OwnerToken
+        Authorizers:
+          OwnerToken:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${Owners}'
+              audience: [!Ref WebClient]
+
+  Api:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerContext: .
+      Dockerfile: Dockerfile
+      DockerTag: batchpilot-api
+    Properties:
+      PackageType: Image
+      Architectures: [x86_64]
+      ImageConfig:
+        Command: [backend.aws_entry.api_handler]
+      Timeout: 25
+      MemorySize: 768
+      Environment:
+        Variables:
+          BATCHPILOT_TABLE: !Ref Kitchen
+          BATCHPILOT_SEED_DEMO: !Ref SeedDemo
+          BATCHPILOT_ORIGINS: !Sub '${FrontendOrigin},http://localhost:3000'
+          BATCHPILOT_FRONTEND_ORIGIN: !Ref FrontendOrigin
+          BATCHPILOT_SES_SENDER: !Ref SesSender
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt Kitchen.Arn
+            - !If
+              - UseSes
+              - Effect: Allow
+                Action: ses:SendEmail
+                Resource: !Ref SesIdentityArn
+                Condition:
+                  StringEquals:
+                    ses:FromAddress: !Ref SesSender
+              - !Ref AWS::NoValue
+      Events:
+        Application:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+        CorsPreflight:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: OPTIONS
+            Auth:
+              Authorizer: NONE
+
+  Recovery:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerContext: .
+      Dockerfile: Dockerfile
+      DockerTag: batchpilot-recovery
+    Properties:
+      PackageType: Image
+      Architectures: [x86_64]
+      ImageConfig:
+        Command: [backend.aws_entry.recovery_handler]
+      Timeout: 90
+      MemorySize: 1024
+      Environment:
+        Variables:
+          BATCHPILOT_TABLE: !Ref Kitchen
+          BATCHPILOT_SEED_DEMO: !Ref SeedDemo
+          BATCHPILOT_BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BATCHPILOT_BEDROCK_REGION: !Ref BedrockRegion
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt Kitchen.Arn
+            - Effect: Allow
+              Action: [dynamodb:GetRecords, dynamodb:GetShardIterator, dynamodb:DescribeStream, dynamodb:ListStreams]
+              Resource: !GetAtt Kitchen.StreamArn
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: !Ref BedrockResourceArns
+      Events:
+        KitchenChanges:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt Kitchen.StreamArn
+            StartingPosition: TRIM_HORIZON
+            BatchSize: 1
+            MaximumRetryAttempts: 3
+            FunctionResponseTypes: [ReportBatchItemFailures]
+            FilterCriteria:
+              Filters:
+                - Pattern: '{"dynamodb":{"NewImage":{"pendingJob":{"S":[{"exists":true}]}}}}'
+
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  UserPoolId:
+    Value: !Ref Owners
+  CognitoClientId:
+    Value: !Ref WebClient
+  CognitoDomain:
+    Value: !Sub 'https://${CognitoDomainPrefix}.auth.${AWS::Region}.amazoncognito.com'
+
