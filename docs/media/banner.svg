@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 300" width="1120" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">BatchPilot — Plan the work. Handle the unexpected.</title>
+  <desc id="desc">A maintenance outage blocks Room 1. The team can move equipment setup to Room 2 after its supply check, finishing at 09:55.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="0.25"><stop stop-color="#0c141e"/><stop offset="1" stop-color="#1c3534"/></linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#a3bfb9" opacity=".14"/></pattern>
+    <pattern id="stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#47332a"/><path d="M0 0V9" stroke="#835444" stroke-width="3"/></pattern>
+    <style>
+      text { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; fill: #f8fbf8 }
+      .label { font-size: 16px; font-weight: 600 }
+      .mono { font: 15px Consolas, monospace; fill: #b4c9c8 }
+      .dark { fill: #12202a }
+      @media (prefers-reduced-motion: no-preference) {
+        #path { animation: guide 5.8s ease-in-out infinite }
+        #slot { animation: confirm 5.8s ease-in-out infinite }
+      }
+      @keyframes guide { 0%,14% {stroke-dashoffset: 175} 45%,90% {stroke-dashoffset:0} 100% {stroke-dashoffset:-175} }
+      @keyframes confirm { 0%,30%,100% {opacity:.55} 45%,88% {opacity:1} }
+    </style>
+  </defs>
+  <rect width="1120" height="300" rx="22" fill="url(#bg)"/>
+  <rect width="1120" height="300" rx="22" fill="url(#grid)"/>
+  <g transform="translate(48,61)">
+    <rect width="69" height="69" rx="16" fill="#cafa72"/>
+    <path d="M13 25 34.5 13 56 25 34.5 37Z M13 35 34.5 47 56 35 M13 45 34.5 57 56 45" stroke="#18241c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="87" y="55" font-size="59" letter-spacing="-2" font-weight="700">BatchPilot</text>
+    <text y="124" font-size="32" font-weight="600">Plan the work.</text>
+    <text y="166" font-size="32" font-weight="600" style="fill:#cafa72">Handle the unexpected.</text>
+  </g>
+  <g transform="translate(482,35)">
+    <rect width="600" height="230" rx="19" stroke="#385050" fill="#111e29"/>
+    <text x="25" y="36" class="mono">CLINIC  /  MORNING SHIFT</text>
+    <text x="573" y="36" text-anchor="end" class="mono" style="fill:#cafa72">DUE 10:00</text>
+    <path d="M24 56H576" stroke="#364550"/>
+    <g class="label">
+      <text x="25" y="104">Room 1</text><text x="25" y="188">Room 2</text>
+      <rect x="111" y="76" width="464" height="44" rx="9" fill="url(#stripe)"/>
+      <rect x="111" y="160" width="464" height="44" rx="9" fill="#22303d"/>
+      <rect x="204" y="76" width="186" height="44" rx="9" fill="#ffbb80"/>
+      <text x="297" y="104" class="dark" text-anchor="middle">Setup blocked</text>
+      <text x="481" y="104" text-anchor="middle">Until 10:15</text>
+      <rect x="111" y="160" width="154" height="44" rx="9" fill="#c3b2ff"/>
+      <text x="188" y="188" class="dark" text-anchor="middle">Supply check</text>
+      <g id="slot">
+        <rect x="267" y="160" width="184" height="44" rx="9" fill="#cafa72"/>
+        <text x="359" y="188" class="dark" text-anchor="middle">09:25 – 09:55</text>
+      </g>
+    </g>
+    <path id="path" d="M297 122 Q297 139 314 139 H346 Q359 139 359 155 M352 148 359 155 366 148" stroke="#cafa72" stroke-width="3" fill="none" stroke-dasharray="175" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,130 +1,128 @@
-# BatchPilot
+<h1 align="center">
+  <img src="docs/media/banner.svg" width="100%" alt="BatchPilot — Plan the work. Handle the unexpected.">
+</h1>
 
-**An operations scheduling workspace that helps teams recover when a resource becomes unavailable.**
+<p align="center">
+  <strong>When a room, oven, or packing station goes offline, see which jobs are at risk and approve a revised schedule.</strong>
+</p>
 
-[Open BatchPilot](https://main.d1nt6u63vh4zft.amplifyapp.com/) · [Try the interactive demo](https://main.d1nt6u63vh4zft.amplifyapp.com/#demo) · [Sign in](https://main.d1nt6u63vh4zft.amplifyapp.com/login/)
+<p align="center">
+  <a href="https://main.d1nt6u63vh4zft.amplifyapp.com/#demo"><strong>Try the interactive demo</strong></a> &nbsp; · &nbsp;
+  <a href="https://raw.githubusercontent.com/manasshete/BatchPilot/main/BatchPilot.mp4"><strong>Get the full video</strong></a> &nbsp; · &nbsp;
+  <a href="https://main.d1nt6u63vh4zft.amplifyapp.com/signup/">Create a workspace</a> &nbsp; · &nbsp;
+  <a href="https://main.d1nt6u63vh4zft.amplifyapp.com/login/">Sign in</a>
+</p>
 
-BatchPilot is an installable web application for teams that schedule work around shared resources. A bakery can plan batches across ovens, a kirana store can schedule packing stations, and a clinic can coordinate rooms and administrative tasks. When a resource goes offline, BatchPilot identifies affected work and produces a replacement schedule for a person to review and approve.
+<p align="center">
+  <a href="https://raw.githubusercontent.com/manasshete/BatchPilot/main/BatchPilot.mp4">
+    <img src="docs/media/tour.gif" width="900" alt="Video preview of BatchPilot identifying a blocked job, comparing two rooms and applying the approved schedule. Select to open the full MP4.">
+  </a>
+  <br>
+  <sub>Animated preview &nbsp; · &nbsp; <a href="BatchPilot.mp4">Full narrated walkthrough</a> &nbsp; · &nbsp; 1 min 45 sec &nbsp; · &nbsp; 1080p &nbsp; · &nbsp; 55 MB &nbsp; · &nbsp; <a href="docs/media/BatchPilot.srt">English captions</a></sub>
+</p>
 
-## Contents
+<details>
+<summary><strong>Video chapters</strong></summary>
 
-- [The problem](#the-problem)
-- [How BatchPilot helps](#how-batchpilot-helps)
-- [Interactive demo](#interactive-demo)
-- [Product features](#product-features)
-- [Recovery agent](#recovery-agent)
-- [AWS architecture](#aws-architecture)
-- [Technology stack](#technology-stack)
-- [Getting started](#getting-started)
-- [AWS deployment](#aws-deployment)
-- [Configuration](#configuration)
-- [API overview](#api-overview)
-- [Testing](#testing)
-- [Project structure](#project-structure)
-- [Current scope](#current-scope)
+| Time | What to look for |
+| --- | --- |
+| 00:00 | A diagnostic centre loses a room during the morning shift. |
+| 00:18 | The workspace shows the day's commitments and the job at risk. |
+| 00:30 | Report the outage, inspect the conflict, compare schedules and approve the change. |
+| 00:56 | Create an account, configure a workspace, check capacity and invite a teammate. |
+| 01:09 | Follow the recovery worker through Strands Agents and OR-Tools. |
+| 01:21 | See how the AWS services fit together. |
+| 01:28 | Review the outcome and scan the QR code to try it yourself. |
 
-## The problem
+</details>
 
-Small teams often manage orders, equipment, deadlines, and staff coordination using separate spreadsheets, messages, and memory. When an oven fails, a packing station becomes unavailable, or a room closes for maintenance, someone must work out which commitments are affected and where the work can move.
+**Explore** &nbsp; [Clinic example](#a-room-closes-at-0900) · [Workspace guide](#inside-a-workspace) · [Recovery agent](#recovery-agent) · [AWS architecture](#aws-architecture) · [Stack](#technology-stack)
 
-That decision requires more than a list of orders. The team needs to account for resource availability, duration, capacity, deadlines, and existing bookings. Manual replanning can take time and can lead to overlapping assignments or missed commitments.
+**Build** &nbsp; [Quickstart](#getting-started) · [Deployment](#aws-deployment) · [Configuration](#configuration) · [API](#api-overview) · [Testing](#testing) · [Source map](#project-structure) · [Limits](#current-scope)
 
-## How BatchPilot helps
+## A room closes at 09:00
 
-BatchPilot brings scheduling and disruption recovery into one workspace.
+A diagnostic centre has a 30-minute equipment setup booked in Room 1 at 09:15. Maintenance closes the room until 10:15. The equipment needs to be ready by **10:00**. Room 2 is busy with a supply check, and Room 1 has another booking at 10:30.
 
-1. **Configure the workspace.** Choose a bakery, kirana store, clinic operations, or custom starting point. Set working hours, resource names, job types, durations, and units per slot.
-2. **Check and confirm work.** Enter a reference, job type, quantity, and deadline. BatchPilot checks availability before confirming the booking.
-3. **Report an outage.** Choose the unavailable resource and the time it is expected to return.
-4. **Review recovery.** A recovery workflow inspects the affected bookings and calculates a replacement plan, together with impact metrics.
-5. **Apply the plan.** A workspace user reviews the proposal and explicitly applies it.
+| Choice | Start | Finish | Result |
+| --- | --- | --- | --- |
+| Keep the original booking | 09:15 | 09:45 | Blocked by maintenance |
+| Wait for Room 1 and its next booking to clear | 10:55 | 11:25 | 85 minutes late |
+| **Use Room 2 after the supply check** | **09:25** | **09:55** | **5 minutes early** |
 
-The clinic example covers operations such as room preparation, supply checks, and equipment setup. It is intended for administrative scheduling.
+The manager can move one job and leave both other bookings in place. The original schedule stays active until someone approves the proposal.
 
-## Interactive demo
+**[Try this example without an account](https://main.d1nt6u63vh4zft.amplifyapp.com/#demo)** → Choose **Clinic** → **Simulate outage** → **Find replacement slots** → **Review proposal** → **Show original** to compare → **Approve and apply**.
 
-The landing page includes three sample scenarios that can be explored without creating an account.
-
-| Scenario | Disruption | Example work |
+| Try another scenario | What goes offline | What the team needs to schedule |
 | --- | --- | --- |
-| Bakery | An oven becomes unavailable | Cupcake, cookie, and cake batches |
-| Kirana store | A packing station goes offline | Grocery orders, bulk orders, and restocking |
-| Clinic | An operations room closes for maintenance | Equipment setup, supply checks, and room preparation |
+| Bakery | Oven | Cupcake batches, cookies and a celebration cake |
+| Kirana store | Packing station | Grocery orders, a bulk order and restocking |
 
-The walkthrough moves through outage reporting, impact inspection, slot comparison, proposal review, and approval. It is a client-side simulation using sample data and a simplified scheduling routine. It illustrates the recovery workflow without invoking the live agent or modifying a workspace.
+> [!NOTE]
+> The [public demo](app/landing-demo.tsx) runs [sample scenarios](app/demo-scenarios.ts) in your browser. It makes no model calls and changes no workspace data. The signed-in workspace uses the backend recovery workflow. Clinic examples cover administrative work only. Keep patient information out of the app.
 
-[Open the demo](https://main.d1nt6u63vh4zft.amplifyapp.com/#demo)
+## Inside a workspace
 
-## Product features
+| Area | What you can do |
+| --- | --- |
+| **Account and setup** | Verify your email through Amazon Cognito. Choose a bakery, kirana store, clinic or custom template. Set working hours, resource names, job durations and capacity per slot. |
+| **Overview and schedule** | See upcoming work, resources in use and jobs at risk. Compare the active and proposed timelines. |
+| **Orders** | Enter a reference, job type, quantity and deadline. Preview availability before confirming. Large quantities split into batches. If the schedule changes, check again before booking. |
+| **Recovery** | Report a resource and its return time. Review affected jobs, moved batches, late orders and total minutes late before applying a proposal. |
+| **Team** | Invite teammates and switch between personal and shared workspaces. The API checks membership on each workspace request. |
 
-### Workspaces and accounts
+<details>
+<summary><strong>Invitations, account access and offline use</strong></summary>
 
-- Email-based signup and sign-in through Amazon Cognito managed login.
-- Email verification and password reset through Cognito.
-- A personal workspace with configurable hours, resources, and job types.
-- Bakery, kirana store, clinic operations, and custom workspace templates.
-- Separate workspace data and membership checks on authenticated API requests.
+- Owners can invite a teammate by email. An invitation expires after seven days and requires a verified account with that address.
+- With a configured Amazon SES sender, BatchPilot emails the invitation. Without a sender, the owner gets a link to share.
+- Cognito handles verification and password resets. [Reset your password](https://main.d1nt6u63vh4zft.amplifyapp.com/forgot-password/).
+- BatchPilot is an installable progressive web app. The service worker can load a previously cached app shell. Reading or changing workspace data requires a connection.
 
-### Scheduling and orders
-
-- Preview whether a job can fit before confirming it.
-- Divide a larger quantity into batches according to configured capacity.
-- Keep confirmed bookings in place when checking a new order.
-- Require a fresh availability check if the schedule changes.
-- View confirmed work in an order table and resource timeline.
-
-### Recovery and team collaboration
-
-- Report a resource outage and create an asynchronous recovery job.
-- View affected work, proposed bookings, lateness, and moved batches.
-- Compare the proposal with the active schedule and apply it after review.
-- Invite teammates to a workspace using an email-bound invitation.
-- Switch between a personal workspace and joined team workspaces.
-
-Workspace owners create invitations. When an SES sender is configured, BatchPilot can send invitation emails. Otherwise, the owner receives a shareable invitation link. Invitations expire after seven days and must be accepted by a verified account matching the invited email.
-
-### Progressive web app
-
-BatchPilot uses a web app manifest, icons, and a service worker so users can install the application. The cached app shell can load after a previous visit. Workspace data and changes require a network connection.
+</details>
 
 ## Recovery agent
 
-The recovery workflow combines a Strands agent with a constraint solver.
+The [Strands agent](backend/recovery.py) coordinates the recovery. The [OR-Tools CP-SAT scheduler](backend/planner.py) assigns resources and times. **A workspace member makes the final decision.**
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant API as API Gateway and API Lambda
-    participant DB as DynamoDB
-    participant Worker as Recovery Lambda
-    participant Agent as Strands agent and Bedrock
-    participant Solver as OR-Tools scheduler
+| Step | Responsibility |
+| --- | --- |
+| 1. Inspect | `inspect_outage` returns outage end times, resource count and the number of affected orders. Customer names and full order records stay out of the tool responses. |
+| 2. Calculate | `solve_schedule` runs the constraint solver against the bookings, outage windows, durations and available resources. It returns the solver status and impact metrics to the agent. |
+| 3. Compare | The scheduler prioritizes fewer late orders, then fewer minutes late, then fewer changes to start times and resource assignments. |
+| 4. Approve | The worker saves a proposal. The API checks the job ID, status and schedule revision before applying it. A stale proposal cannot replace a newer plan. |
 
-    User->>API: Report unavailable resource
-    API->>DB: Save outage and pending recovery job
-    DB->>Worker: DynamoDB Streams event
-    Worker->>Agent: Start recovery workflow
-    Agent->>Solver: Inspect impact and calculate schedule
-    Solver-->>Agent: Plan and impact metrics
-    Worker->>DB: Save proposal
-    User->>API: Review and approve proposal
-    API->>DB: Apply plan if still current
-```
-
-The agent has two tools.
-
-- `inspect_outage` returns outage timing, resource count, and the number of affected orders.
-- `solve_schedule` invokes the scheduling logic and returns solver status and impact metrics.
-
-OR-Tools CP-SAT constructs the schedule using workspace resources, job durations, capacities, outages, and deadlines. The recovery result includes a proposed plan, affected orders, late counts, total minutes late, moved batches, and a run trace. The application checks the workspace revision before saving or applying a proposal so an outdated proposal cannot overwrite a newer schedule.
-
-The live AWS configuration is designed to use Amazon Bedrock through Strands. If model access fails or the agent does not complete its required scheduling call, BatchPilot records a **Solver fallback** and uses the deterministic scheduler. Check **Run details** in the Recovery page to see which path ran. Bedrock model invocation was unavailable during the most recent live verification, so live recovery was verified using this fallback.
-
-Customer names and full order records are not sent in the agent's tool responses. The solver processes the workspace schedule in the application.
+> [!IMPORTANT]
+> **Check Recovery → Run details to see what ran.** The AWS configuration uses Amazon Nova Lite through Bedrock. If the model is unavailable or skips the scheduling tool, BatchPilot records **Solver fallback**. The last documented AWS test verified that fallback. Live Bedrock invocation remains unverified.
 
 ## AWS architecture
 
-The deployed application uses AWS services across the request, storage, authentication, and recovery paths.
+[Open the deployed app](https://main.d1nt6u63vh4zft.amplifyapp.com/) · Sydney region (`ap-southeast-2`) · [Infrastructure template](template.yaml) · [Lambda handlers](backend/aws_entry.py)
+
+```mermaid
+flowchart TB
+    UI["Next.js PWA on AWS Amplify"] <-->|Sign in| Auth["Amazon Cognito"]
+    UI -->|Request with token| Gateway["API Gateway"]
+    Gateway --> API["Lambda · FastAPI"]
+    API <-->|Workspace and approvals| DB[("DynamoDB")]
+    DB -->|DynamoDB Streams| Worker["Recovery Lambda"]
+    Worker -->|When available| Agent["Strands Agents + Amazon Bedrock"]
+    Agent -->|solve_schedule| Solver["OR-Tools CP-SAT"]
+    Worker -.->|Fallback| Solver
+    Solver -->|Plan and metrics| Worker
+    Worker -->|Save proposal| DB
+    API -.->|Optional invitations| Mail["Amazon SES"]
+    classDef accent fill:#cafa72,stroke:#61823a,color:#101922
+    classDef secondary fill:#d9ceff,stroke:#73679b,color:#101922
+    class Worker,UI accent
+    class Solver secondary
+```
+
+The API records the outage and returns a pending job. DynamoDB Streams starts the worker asynchronously. The workspace reads the result through the API, so a manager can compare both schedules before applying changes.
+
+<details>
+<summary><strong>AWS service responsibilities</strong></summary>
 
 | AWS service | Role in BatchPilot |
 | --- | --- |
@@ -140,9 +138,7 @@ The deployed application uses AWS services across the request, storage, authenti
 | **AWS CloudFormation and AWS SAM** | Define the API, functions, user pool, table, stream integration, and permissions. |
 | **Amazon CloudWatch** | Receives Lambda execution logs for troubleshooting. |
 
-The current deployment is in **Asia Pacific (Sydney), `ap-southeast-2`**. The website is published at [BatchPilot](https://main.d1nt6u63vh4zft.amplifyapp.com/).
-
-The deployment script configures Amazon Nova Lite as its default Bedrock model. Model availability, permissions, and account access determine whether the agent can invoke it.
+</details>
 
 ## Technology stack
 
@@ -173,9 +169,16 @@ The repository also contains optional local-model and direct Claude integrations
 
 ### Run the local application
 
-The following commands use PowerShell. Run the backend and frontend in separate terminals from the repository root.
+For a local run, you only need the frontend, Python API and SQLite. Leave the model and Cognito environment variables unset to use the sample workspace and direct solver.
 
-**Backend**
+Clone the repository, then open two PowerShell terminals in the project directory.
+
+```powershell
+git clone https://github.com/manasshete/BatchPilot.git
+cd BatchPilot
+```
+
+**Terminal 1 · Start the API**
 
 ```powershell
 uv venv --python 3.13
@@ -183,20 +186,20 @@ uv pip install -r backend/requirements.txt
 .venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-**Frontend**
+**Terminal 2 · Start the PWA**
 
 ```powershell
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The local API uses SQLite and starts with sample bakery data by default. Set `BATCHPILOT_DB` before starting the API to select a different SQLite file.
+Open the [local workspace](http://localhost:3000/workspace/) or [API docs](http://127.0.0.1:8000/docs). The local API uses SQLite and starts with sample bakery data by default. Set `BATCHPILOT_DB` before starting the API to select a different SQLite file.
 
 To try recovery locally, open the workspace, report an oven unavailable, inspect the proposed plan, and apply it. The local sample workspace has a reset control.
 
-### Use Bedrock locally
+### Verify Bedrock locally
 
-Set a profile with permission to invoke an available tool-capable model.
+Use a profile with access to a tool-capable model. Start the API with the following settings. Leave `ANTHROPIC_API_KEY` and `BATCHPILOT_LOCAL_MODEL_ID` unset because those providers take precedence over Bedrock.
 
 ```powershell
 $env:AWS_PROFILE = 'batchpilot'
@@ -215,6 +218,9 @@ This check requires the live model to run the scheduling tool and fails when rec
 
 ## AWS deployment
 
+> [!CAUTION]
+> Deployment provisions AWS resources in the selected account and can incur charges. Check the target account, region and model access first. Local development does not require an AWS deployment.
+
 ### Prepare AWS access
 
 Authenticate an AWS CLI profile with permissions to provision and update the application resources. Confirm the intended account and Region before deployment.
@@ -228,14 +234,18 @@ Choose a Region and Bedrock model available to the account. Cognito uses its man
 
 ### Package and deploy
 
-The included packaging script builds a Lambda ZIP with Linux x86_64 dependencies and creates a ZIP-compatible SAM template.
+The [packaging script](scripts/package_lambda.py) uses PyYAML to generate a ZIP-compatible SAM template and `uv` to install Linux x86_64 dependencies for Lambda.
 
 ```powershell
+uv pip install pyyaml
 .venv\Scripts\python.exe -m scripts.package_lambda
 .venv\Scripts\python.exe -m scripts.deploy_aws --profile batchpilot --region ap-southeast-2
 ```
 
 The deployment script uploads the artifact to S3, creates or updates the CloudFormation stack, builds the frontend with the stack outputs, and publishes it to Amplify. It prints the resulting site and API details.
+
+<details>
+<summary><strong>Invite emails, frontend releases and Cognito branding</strong></summary>
 
 To configure automatic invitation emails, supply a verified sender after SES production access is available.
 
@@ -243,23 +253,25 @@ To configure automatic invitation emails, supply a verified sender after SES pro
 .venv\Scripts\python.exe -m scripts.deploy_aws --profile batchpilot --region ap-southeast-2 --ses-sender 'batchpilot@example.com'
 ```
 
-For a frontend-only release to the existing deployment:
+Publish only the frontend to the existing deployment with this command.
 
 ```powershell
 .venv\Scripts\python.exe -m scripts.deploy_aws --profile batchpilot --region ap-southeast-2 --frontend-only
 ```
 
-The Cognito managed-login theme can be applied to the deployed stack with:
+Apply the Cognito managed login theme to the deployed stack.
 
 ```powershell
 .venv\Scripts\python.exe -m scripts.brand_cognito --profile batchpilot --region ap-southeast-2
 ```
 
+</details>
+
 The DynamoDB table and Cognito user pool have retention policies in the template. A new deployment creates its own accounts and workspace data. Moving existing data between deployments requires a separate migration.
 
 ## Configuration
 
-Frontend values are embedded at build time.
+Frontend values are embedded at build time. Only use public values here.
 
 | Variable | Purpose |
 | --- | --- |
@@ -267,7 +279,7 @@ Frontend values are embedded at build time.
 | `NEXT_PUBLIC_COGNITO_DOMAIN` | Cognito managed-login domain. |
 | `NEXT_PUBLIC_COGNITO_CLIENT_ID` | Cognito application client ID. |
 
-The AWS deployment script obtains these frontend values from CloudFormation outputs. `.env.example` contains local placeholders.
+The AWS deployment script obtains these frontend values from CloudFormation outputs. [The example environment file](.env.example) contains local placeholders.
 
 | Backend variable | Purpose |
 | --- | --- |
@@ -284,7 +296,7 @@ Keep credentials and API keys in the deployment environment or an appropriate se
 
 ## API overview
 
-The AWS API requires a Cognito-authenticated request. Workspace selection is checked against the user's personal workspace and accepted memberships.
+The AWS API requires a Cognito token in the `Authorization: Bearer <token>` header. The [client](app/api.ts) sends `X-BatchPilot-Workspace` when a workspace is selected. Workspace selection is checked against the user's personal workspace and accepted memberships.
 
 | Method | Route | Purpose |
 | --- | --- | --- |
@@ -325,6 +337,8 @@ backend/
   recovery.py                Strands tools, model invocation, and fallback
   store.py                   DynamoDB, SQLite, and legacy hosted storage
   workspaces.py              Workspace configuration and presets
+BatchPilot.mp4               Full narrated product walkthrough
+docs/media/                  Animated banner, preview and English captions
 public/                      PWA icons and service worker
 scripts/                     Packaging, deployment, branding, and smoke checks
 template.yaml                AWS SAM and CloudFormation resources
@@ -338,3 +352,7 @@ template.yaml                AWS SAM and CloudFormation resources
 - Team invitation emails depend on SES configuration. Shareable links are available when an SES sender is absent.
 - A recovery proposal requires user approval. Bedrock availability can affect whether the run uses the agent or the solver fallback.
 - The landing-page demo is a sample simulation. Workspace recovery uses the backend workflow.
+
+---
+
+<p align="center"><a href="https://main.d1nt6u63vh4zft.amplifyapp.com/#demo"><strong>Try a recovery scenario</strong></a> &nbsp; · &nbsp; <a href="https://github.com/manasshete/BatchPilot/issues">Report an issue</a> &nbsp; · &nbsp; <a href="#readme">Back to top ↑</a></p>
