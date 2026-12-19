@@ -60,7 +60,7 @@ export function PublicHome() {
           <h1>Plan the work.<br /><span>Handle the unexpected.</span></h1>
           <p>BatchPilot helps your team check capacity, schedule jobs, and recover when a resource becomes unavailable.</p>
           <div className="hero-actions"><Link href="/signup/" className="button primary">Create your workspace <ArrowRight size={17} /></Link>
-            <a href="#demo" className="button quiet">Try a recovery scenario</a></div>
+            <a href="#demo" className="button quiet">Try the winter camp scenario</a></div>
         </div>
         <div className="hero-visual"><LandingDemo /></div>
       </section>

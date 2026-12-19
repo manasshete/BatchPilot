@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 300" width="1120" height="300" role="img" aria-labelledby="title desc">
   <title id="title">BatchPilot — Plan the work. Handle the unexpected.</title>
-  <desc id="desc">A maintenance outage blocks Room 1. The team can move equipment setup to Room 2 after its supply check, finishing at 09:55.</desc>
+  <desc id="desc">A heater repair blocks Room 1 before a winter health camp opens. The team can move equipment setup to Room 2 after its supply check, finishing at 09:55.</desc>
   <defs>
     <linearGradient id="bg" x2="1" y2="0.25"><stop stop-color="#0c141e"/><stop offset="1" stop-color="#1c3534"/></linearGradient>
     <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#a3bfb9" opacity=".14"/></pattern>
@@ -29,15 +29,15 @@
   </g>
   <g transform="translate(482,35)">
     <rect width="600" height="230" rx="19" stroke="#385050" fill="#111e29"/>
-    <text x="25" y="36" class="mono">CLINIC  /  MORNING SHIFT</text>
-    <text x="573" y="36" text-anchor="end" class="mono" style="fill:#cafa72">DUE 10:00</text>
+    <text x="25" y="36" class="mono">WINTER HEALTH CAMP</text>
+    <text x="573" y="36" text-anchor="end" class="mono" style="fill:#cafa72">OPENS 10:00</text>
     <path d="M24 56H576" stroke="#364550"/>
     <g class="label">
       <text x="25" y="104">Room 1</text><text x="25" y="188">Room 2</text>
       <rect x="111" y="76" width="464" height="44" rx="9" fill="url(#stripe)"/>
       <rect x="111" y="160" width="464" height="44" rx="9" fill="#22303d"/>
       <rect x="204" y="76" width="186" height="44" rx="9" fill="#ffbb80"/>
-      <text x="297" y="104" class="dark" text-anchor="middle">Setup blocked</text>
+      <text x="297" y="104" class="dark" text-anchor="middle">Heater repair</text>
       <text x="481" y="104" text-anchor="middle">Until 10:15</text>
       <rect x="111" y="160" width="154" height="44" rx="9" fill="#c3b2ff"/>
       <text x="188" y="188" class="dark" text-anchor="middle">Supply check</text>

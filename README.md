@@ -18,41 +18,48 @@
     <img src="docs/media/tour.gif" width="900" alt="Video preview of BatchPilot identifying a blocked job, comparing two rooms and applying the approved schedule. Select to open the full MP4.">
   </a>
   <br>
-  <sub>Animated preview &nbsp; · &nbsp; <a href="BatchPilot.mp4">Full narrated walkthrough</a> &nbsp; · &nbsp; 1 min 45 sec &nbsp; · &nbsp; 1080p &nbsp; · &nbsp; 55 MB &nbsp; · &nbsp; <a href="docs/media/BatchPilot.srt">English captions</a></sub>
+  <sub>Animated preview &nbsp; · &nbsp; <a href="BatchPilot.mp4">Full narrated walkthrough</a> &nbsp; · &nbsp; 2 min 02 sec &nbsp; · &nbsp; 1080p &nbsp; · &nbsp; <a href="docs/media/BatchPilot.srt">English captions</a></sub>
 </p>
+
+> [!IMPORTANT]
+> The winter-camp cut is available in this repository. Upload this revised video to YouTube as public or unlisted and use that link in the submission form. An older YouTube upload does not include the updated scenario.
 
 <details>
 <summary><strong>Video chapters</strong></summary>
 
 | Time | What to look for |
 | --- | --- |
-| 00:00 | A diagnostic centre loses a room during the morning shift. |
-| 00:18 | The workspace shows the day's commitments and the job at risk. |
-| 00:30 | Report the outage, inspect the conflict, compare schedules and approve the change. |
-| 00:56 | Create an account, configure a workspace, check capacity and invite a teammate. |
-| 01:09 | Follow the recovery worker through Strands Agents and OR-Tools. |
-| 01:21 | See how the AWS services fit together. |
-| 01:28 | Review the outcome and scan the QR code to try it yourself. |
+| 00:00 | Winter camp context, heater repair and the 10:00 opening deadline. |
+| 00:09 | A diagnostic centre loses a room during preparation. |
+| 00:27 | The workspace shows the day's commitments and the job at risk. |
+| 00:39 | Report the outage, inspect the conflict, compare schedules and approve the change. |
+| 01:05 | Create an account, configure a workspace, check capacity and invite a teammate. |
+| 01:18 | Follow the recovery worker through Strands Agents and OR-Tools. |
+| 01:30 | See how the AWS services fit together. |
+| 01:37 | Verified AWS Amplify deployment and live website. |
+| 01:45 | Review the outcome and scan the QR code to try it yourself. |
 
 </details>
 
-**Explore** &nbsp; [Clinic example](#a-room-closes-at-0900) · [Workspace guide](#inside-a-workspace) · [Recovery agent](#recovery-agent) · [AWS architecture](#aws-architecture) · [Stack](#technology-stack)
+**Explore** &nbsp; [Winter health camp](#winter-health-camp-recovery) · [Workspace guide](#inside-a-workspace) · [Recovery agent](#recovery-agent) · [AWS architecture](#aws-architecture) · [Stack](#technology-stack)
 
-**Build** &nbsp; [Quickstart](#getting-started) · [Deployment](#aws-deployment) · [Configuration](#configuration) · [API](#api-overview) · [Testing](#testing) · [Source map](#project-structure) · [Limits](#current-scope)
+**Build** &nbsp; [Quickstart](#getting-started) · [Deployment](#aws-deployment) · [Configuration](#configuration) · [API](#api-overview) · [Testing](#testing) · [Source map](#project-structure) · [Limits](#current-scope) · [AI assistance and credits](#ai-assistance-and-credits)
 
-## A room closes at 09:00
+## Winter health camp recovery
 
-A diagnostic centre has a 30-minute equipment setup booked in Room 1 at 09:15. Maintenance closes the room until 10:15. The equipment needs to be ready by **10:00**. Room 2 is busy with a supply check, and Room 1 has another booking at 10:30.
+A diagnostic centre is preparing a **winter health camp that opens at 10:00**. Room 1's heater needs repair, making the room unavailable until 10:15. A 30-minute equipment setup is already booked there at 09:15. Room 2 is busy with a supply check until 09:25, and Room 1 has another booking at 10:30.
+
+The camp coordinator needs to finish preparation before opening while respecting the room outage and existing bookings. BatchPilot proposes moving equipment setup to Room 2 at 09:25, finishing at **09:55**. This is an illustrative winter scenario, with synthetic jobs and no patient records.
 
 | Choice | Start | Finish | Result |
 | --- | --- | --- | --- |
-| Keep the original booking | 09:15 | 09:45 | Blocked by maintenance |
+| Keep the original booking | 09:15 | 09:45 | Blocked by heater repair |
 | Wait for Room 1 and its next booking to clear | 10:55 | 11:25 | 85 minutes late |
 | **Use Room 2 after the supply check** | **09:25** | **09:55** | **5 minutes early** |
 
 The manager can move one job and leave both other bookings in place. The original schedule stays active until someone approves the proposal.
 
-**[Try this example without an account](https://main.d1nt6u63vh4zft.amplifyapp.com/#demo)** → Choose **Clinic** → **Simulate outage** → **Find replacement slots** → **Review proposal** → **Show original** to compare → **Approve and apply**.
+**[Try this example without an account](https://main.d1nt6u63vh4zft.amplifyapp.com/#demo)** → Choose **Winter Clinic** (selected by default) → **Simulate outage** → **Find replacement slots** → **Review proposal** → **Show original** to compare → **Approve and apply**.
 
 | Try another scenario | What goes offline | What the team needs to schedule |
 | --- | --- | --- |
@@ -352,6 +359,17 @@ template.yaml                AWS SAM and CloudFormation resources
 - Team invitation emails depend on SES configuration. Shareable links are available when an SES sender is absent.
 - A recovery proposal requires user approval. Bedrock availability can affect whether the run uses the agent or the solver fallback.
 - The landing-page demo is a sample simulation. Workspace recovery uses the backend workflow.
+
+
+## AI assistance and credits
+
+**OpenAI Codex** assisted with implementation, debugging, UI refinement, test execution, AWS deployment, documentation and demo-video editing. The video reuses the team's supplied voice recordings and adds an on-screen winter-camp introduction, a verified AWS deployment record, captions, diagrams and programmatically generated background music. No voice cloning was used.
+
+The main open-source components include Next.js and React (MIT), TypeScript and Strands Agents (Apache-2.0), Lucide (ISC, with MIT notices for Feather-derived icons), FastAPI and Mangum (MIT), OR-Tools (Apache-2.0), and Uvicorn (BSD-3-Clause). [Read the detailed credits and preserved licence texts](docs/CREDITS.md).
+
+The AWS runtime is configured for Bedrock. The last documented live test used the solver fallback. The public winter-camp demonstration is a browser simulation, while the account and workspace screenshots use sample data.
+
+[Submission writeup and release notes](docs/SUBMISSION.md)
 
 ---
 

@@ -1,159 +1,159 @@
 1
-00:00:00,650 --> 00:00:02,880
+00:00:09,650 --> 00:00:11,880
 It's the start of a busy day at a diagnostic centre.
 
 2
-00:00:02,920 --> 00:00:04,960
+00:00:11,920 --> 00:00:13,960
 Rooms need to be prepared, supplies checked,
 
 3
-00:00:05,000 --> 00:00:08,340
+00:00:14,000 --> 00:00:17,340
 and equipment set up before work begins.
 
 4
-00:00:08,380 --> 00:00:09,950
+00:00:17,380 --> 00:00:18,950
 Then one room becomes unavailable
 
 5
-00:00:09,990 --> 00:00:12,340
+00:00:18,990 --> 00:00:21,340
 because its equipment needs maintenance.
 
 6
-00:00:12,380 --> 00:00:15,750
+00:00:21,380 --> 00:00:24,750
 The operations manager has to answer one question quickly.
 
 7
-00:00:15,790 --> 00:00:18,390
+00:00:24,790 --> 00:00:27,390
 What needs to be moved, and where?
 
 8
-00:00:18,430 --> 00:00:21,460
+00:00:27,430 --> 00:00:30,460
 Meet BatchPilot, an operations scheduling platform
 
 9
-00:00:21,500 --> 00:00:24,900
+00:00:30,500 --> 00:00:33,900
 that helps teams respond when a resource becomes unavailable.
 
 10
-00:00:24,940 --> 00:00:27,510
+00:00:33,940 --> 00:00:36,510
 It gives the team a clear view of the disruption
 
 11
-00:00:27,550 --> 00:00:30,040
+00:00:36,550 --> 00:00:39,040
 and a proposed recovery plan.
 
 12
-00:00:30,080 --> 00:00:31,350
+00:00:39,080 --> 00:00:40,350
 Let's see it in action.
 
 13
-00:00:31,390 --> 00:00:33,570
+00:00:40,390 --> 00:00:42,570
 In the clinic scenario, we report
 
 14
-00:00:33,610 --> 00:00:36,570
+00:00:42,610 --> 00:00:45,570
 that an operations room is unavailable.
 
 15
-00:00:36,610 --> 00:00:38,680
+00:00:45,610 --> 00:00:47,680
 BatchPilot checks the existing schedule
 
 16
-00:00:38,720 --> 00:00:41,800
+00:00:47,720 --> 00:00:50,800
 and identifies the tasks affected by the outage.
 
 17
-00:00:41,840 --> 00:00:44,380
+00:00:50,840 --> 00:00:53,380
 BatchPilot then checks the available rooms
 
 18
-00:00:44,420 --> 00:00:46,210
+00:00:53,420 --> 00:00:55,210
 and calculates a revised schedule.
 
 19
-00:00:46,250 --> 00:00:49,540
+00:00:55,250 --> 00:00:58,540
 The manager can compare the proposed plan with the original,
 
 20
-00:00:49,580 --> 00:00:51,830
+00:00:58,580 --> 00:01:00,830
 see whether tasks will finish on time,
 
 21
-00:00:51,870 --> 00:00:53,160
+00:01:00,870 --> 00:01:02,160
 and approve the changes.
 
 22
-00:00:53,200 --> 00:00:56,930
+00:01:02,200 --> 00:01:05,930
 The team stays in control of the final decision.
 
 23
-00:00:56,970 --> 00:00:58,730
+00:01:05,970 --> 00:01:07,730
 In their own workspace,
 
 24
-00:00:58,770 --> 00:01:01,700
+00:01:07,770 --> 00:01:10,700
 teams can configure resources, working hours,
 
 25
-00:01:01,740 --> 00:01:03,630
+00:01:10,740 --> 00:01:12,630
 job types and deadlines.
 
 26
-00:01:03,670 --> 00:01:06,300
+00:01:12,670 --> 00:01:15,300
 They can check capacity before confirming work
 
 27
-00:01:06,340 --> 00:01:09,630
+00:01:15,340 --> 00:01:18,630
 and invite teammates to coordinate in the same workspace.
 
 28
-00:01:09,670 --> 00:01:12,690
+00:01:18,670 --> 00:01:21,690
 BatchPilot's recovery workflow is designed around
 
 29
-00:01:12,730 --> 00:01:15,570
+00:01:21,730 --> 00:01:24,570
 a Strands agent and a scheduling tool.
 
 30
-00:01:15,610 --> 00:01:18,490
+00:01:24,610 --> 00:01:27,490
 The agent inspects the outage and calls a constraint solver
 
 31
-00:01:18,530 --> 00:01:20,640
+00:01:27,530 --> 00:01:29,640
 to calculate a recovery plan.
 
 32
-00:01:20,680 --> 00:01:22,430
+00:01:29,680 --> 00:01:31,430
 AWS Amplify hosts the application.
 
 33
-00:01:22,470 --> 00:01:24,200
+00:01:31,470 --> 00:01:33,200
 Cognito manages accounts.
 
 34
-00:01:24,240 --> 00:01:25,600
+00:01:33,240 --> 00:01:34,600
 Lambda runs the backend,
 
 35
-00:01:25,640 --> 00:01:28,110
+00:01:34,640 --> 00:01:36,950
 and DynamoDB stores workspace data.
 
 36
-00:01:28,150 --> 00:01:31,960
+00:01:45,150 --> 00:01:48,960
 When a resource goes down, the team needs a clear step.
 
 37
-00:01:32,000 --> 00:01:34,570
+00:01:49,000 --> 00:01:51,570
 BatchPilot helps them see the impact,
 
 38
-00:01:34,610 --> 00:01:38,070
+00:01:51,610 --> 00:01:55,070
 review their options and keep work moving.
 
 39
-00:01:38,110 --> 00:01:39,150
+00:01:55,110 --> 00:01:56,150
 BatchPilot.
 
 40
-00:01:39,190 --> 00:01:41,880
+00:01:56,190 --> 00:01:58,880
 Plan the work. Handle the unexpected.

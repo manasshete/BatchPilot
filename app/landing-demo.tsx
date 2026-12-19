@@ -23,7 +23,7 @@ function bookingTime(booking: Booking) {
 }
 
 export function LandingDemo() {
-  const [selected, setSelected] = useState<ScenarioKey>("bakery");
+  const [selected, setSelected] = useState<ScenarioKey>("clinic");
   const [step, setStep] = useState(0);
   const [showOriginal, setShowOriginal] = useState(false);
   const scenario = scenarios[selected];
@@ -73,6 +73,7 @@ export function LandingDemo() {
         {step === 2 && <code>solve_schedule</code>}
       </div>
       {step === 0 && <p>{scenario.description}</p>}
+      {selected === "clinic" && step > 0 && <p><strong>Winter health camp · Opens 10:00.</strong> Room 1 is closed for a heater repair. Finish equipment setup before the camp opens.</p>}
       {step === 1 && <p><strong>{scenario.resources[0]}</strong> is unavailable until {formatTime(scenario.outageUntil)}.
         The agent checks overlapping bookings and flags {result.affected.length} at risk: {result.affected.map(job => job.name).join(", ")}.</p>}
       {step === 2 && <>

@@ -39,8 +39,8 @@ export const scenarios = {
     ],
   },
   clinic: {
-    label: "Clinic",
-    description: "A room closes for maintenance before an equipment setup. This scenario covers clinic operations.",
+    label: "Winter Clinic",
+    description: "A winter health camp opens at 10:00. Room 1 needs a heater repair until 10:15. Move the equipment setup to a free room so camp preparation finishes before opening. Administrative tasks only.",
     resources: ["Operations room 1", "Operations room 2"],
     chartLabels: ["Room 1", "Room 2"],
     outageUntil: 615,
